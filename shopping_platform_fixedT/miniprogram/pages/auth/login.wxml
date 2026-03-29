@@ -1,0 +1,17 @@
+<view class="container">
+  <view class="form">
+    <view class="form-item">
+      <view class="form-label">Username or Email</view>
+      <input placeholder="Enter username or email" value="{{username}}" bindinput="onInputUsername" />
+    </view>
+    <view class="form-item">
+      <view class="form-label">Password</view>
+      <input password="true" placeholder="Enter password" value="{{password}}" bindinput="onInputPassword" />
+    </view>
+    <button class="btn" bindtap="login">Sign In</button>
+  </view>
+  <view style="margin-top:20rpx;text-align:center;color:#666">
+    No account?
+    <navigator url="/pages/auth/register" open-type="navigate" style="color:#4a6cf7">Create one</navigator>
+  </view>
+</view>

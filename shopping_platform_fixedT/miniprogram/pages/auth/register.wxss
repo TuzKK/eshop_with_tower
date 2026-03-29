@@ -1,0 +1,2 @@
+.container{padding:16rpx}
+.form input{background:#fff;border-radius:8rpx;padding:16rpx;border:1rpx solid #e5e5e5}

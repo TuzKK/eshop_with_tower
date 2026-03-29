@@ -1,0 +1,21 @@
+<view class="container">
+  <view class="form">
+    <view class="form-item">
+      <view class="form-label">Full Name</view>
+      <input placeholder="Enter your full name" value="{{name}}" bindinput="onInputName" />
+    </view>
+    <view class="form-item">
+      <view class="form-label">Email</view>
+      <input type="email" placeholder="Enter your email" value="{{email}}" bindinput="onInputEmail" />
+    </view>
+    <view class="form-item">
+      <view class="form-label">Password</view>
+      <input password="true" placeholder="Enter password" value="{{password}}" bindinput="onInputPassword" />
+    </view>
+    <view class="form-item">
+      <view class="form-label">Shipping Address</view>
+      <input placeholder="Enter address" value="{{address}}" bindinput="onInputAddress" />
+    </view>
+    <button class="btn" bindtap="register">Create Account</button>
+  </view>
+</view>

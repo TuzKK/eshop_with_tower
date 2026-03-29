@@ -1,0 +1,100 @@
+<view class="container">
+  <view class="page-header">
+    <view class="page-title">My Orders</view>
+  </view>
+
+  <view class="filters">
+    <picker mode="selector" range="{{statusOptions}}" range-key="label" value="{{statusIndex}}" bindchange="onPickStatus">
+      <view class="filter-pill">{{statusOptions[statusIndex].label}}</view>
+    </picker>
+    <input class="search-input" placeholder="Search by P.O. number" value="{{poQuery}}" bindinput="onPoInput" />
+    <button class="search-btn" bindtap="applyFilters">Search</button>
+  </view>
+
+  <view wx:if="{{!isLoggedIn}}" class="empty">
+    <view class="empty-text">Please login to view orders</view>
+    <button class="login-btn" bindtap="openLogin">Login</button>
+  </view>
+
+  <view wx:elif="{{!displayOrders.length}}" class="empty">
+    <view class="empty-text">No orders</view>
+  </view>
+
+  <view wx:else class="orders-list">
+    <block wx:for="{{displayOrders}}" wx:key="po_number">
+      <view class="order-card" data-po="{{item.po_number}}" bindtap="openOrderDetail">
+        <view class="order-top">
+          <view class="order-meta">
+            <view class="order-no">{{item.po_number}}</view>
+            <view class="order-date">{{item.purchase_date_fmt}}</view>
+          </view>
+          <view class="status-pill status-{{item.status_key}}">{{item.status_text}}</view>
+        </view>
+        <view class="order-divider"></view>
+        <view class="order-bottom">
+          <view class="order-items">{{item.items_text}}</view>
+          <view class="order-total">$ {{item.total_amount_fmt}}</view>
+        </view>
+      </view>
+    </block>
+  </view>
+
+  <view wx:if="{{showOrderDetail}}" class="od-mask" bindtap="closeOrderDetail">
+    <view class="od-card" catchtap="noop">
+      <view class="od-header">
+        <view class="od-title">Order Details</view>
+        <text class="od-close" bindtap="closeOrderDetail">×</text>
+      </view>
+      <view class="od-sub">
+        <view class="od-po">{{selectedOrder.po_number}}</view>
+        <view class="status-pill status-{{selectedOrder.status_key}}">{{selectedOrder.status_text}}</view>
+      </view>
+      <view class="od-grid">
+        <view class="od-row"><view class="od-label">Order Date</view><view class="od-value">{{selectedOrder.purchase_date_fmt}}</view></view>
+        <view class="od-row"><view class="od-label">Status</view><view class="od-value">{{selectedOrder.status_text}}</view></view>
+        <view class="od-row"><view class="od-label">Shipment Date</view><view class="od-value">{{selectedOrder.shipped_date_fmt}}</view></view>
+        <view class="od-row"><view class="od-label">Cancel Date</view><view class="od-value">{{selectedOrder.cancelled_date_fmt}}</view></view>
+        <view class="od-row"><view class="od-label">Ticket Issue Date</view><view class="od-value">{{selectedOrder.ticket_issue_date_fmt}}</view></view>
+        <view class="od-row"><view class="od-label">Customer</view><view class="od-value">{{selectedOrder.customer_name}}</view></view>
+        <view class="od-row"><view class="od-label">Email</view><view class="od-value">{{selectedOrder.customer_email}}</view></view>
+        <view class="od-row"><view class="od-label">Shipping Address</view><view class="od-value">{{selectedOrder.shipping_address || '—'}}</view></view>
+        <view class="od-row"><view class="od-label">Total Amount</view><view class="od-value od-strong">$ {{selectedOrder.total_amount_fmt}}</view></view>
+      </view>
+      <view class="od-divider"></view>
+      <view class="od-items-title">Items</view>
+      <view class="od-items">
+        <block wx:for="{{selectedOrderItems}}" wx:key="__k">
+          <view class="od-item">
+            <view wx:if="{{selectedOrder.status_key==='delivered' && item.can_review}}" class="od-item-name od-item-link" data-pid="{{item.product_id}}" bindtap="goProductReviews">{{item.name}}</view>
+            <view wx:else class="od-item-name">{{item.name}}</view>
+            <view class="od-item-right">
+              <view class="od-item-line">$ {{item.unit_price_fmt}} × {{item.quantity}}</view>
+              <view class="od-item-sub">$ {{item.subtotal_fmt}}</view>
+            </view>
+          </view>
+        </block>
+      </view>
+      <view class="od-divider"></view>
+      <view class="od-items-title">Order Status History</view>
+      <view class="od-history">
+        <block wx:for="{{selectedOrderHistory}}" wx:key="__k">
+          <view class="hist-row {{index === selectedOrderHistory.length - 1 ? 'hist-row-last' : ''}}">
+            <view class="hist-left">
+              <view class="hist-ring"></view>
+              <view class="hist-line"></view>
+            </view>
+            <view class="hist-right">
+              <view class="hist-status">
+                <view class="hist-dot hist-dot-{{item.status_key}}"></view>
+                <view class="hist-text">{{item.status_text}}</view>
+              </view>
+              <view class="hist-date">{{item.date_fmt || '—'}}</view>
+              <view class="hist-sep"></view>
+            </view>
+          </view>
+        </block>
+        <view wx:if="{{!selectedOrderHistory.length}}" class="od-meta">—</view>
+      </view>
+    </view>
+  </view>
+</view>

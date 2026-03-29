@@ -1,0 +1,14 @@
+page{background:#f8f9fa;padding-bottom:120rpx}
+.container{padding:16rpx}
+.btn{padding:12rpx 24rpx;background:#4a6cf7;color:#fff;border-radius:4rpx;box-shadow:0 4rpx 10rpx rgba(74,108,247,.25)}
+.btn-secondary{background:#fff;border:1rpx solid #4a6cf7;color:#4a6cf7;border-radius:8rpx}
+.list{display:flex;flex-wrap:wrap;gap:24rpx}
+.card{width:340rpx;background:#fff;border-radius:8rpx;overflow:hidden;box-shadow:0 4rpx 6rpx rgba(0,0,0,.1)}
+.card-img{width:100%;height:auto;background:#eef1f6}
+.card-body{padding:20rpx}
+.card-title{font-size:28rpx;line-height:1.4;color:#1f2d3d}
+.card-price{margin-top:8rpx;color:#4a6cf7;font-weight:600}
+.form{padding:24rpx;background:#fff;border-radius:8rpx;box-shadow:0 8rpx 20rpx rgba(0,0,0,.06)}
+.form-item{margin-bottom:32rpx}
+.form-label{font-size:26rpx;color:#666;margin-bottom:8rpx}
+.total{font-size:30rpx;color:#1f2d3d;font-weight:600;margin:20rpx 0}

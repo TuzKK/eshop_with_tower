@@ -1,0 +1,133 @@
+<view class="container">
+  <view class="userbar">
+    <view class="hello">Hello, {{Username}}</view>
+    <view class="auth-actions" wx:if="{{!isLoggedIn}}">
+      <text class="auth-link" bindtap="openLogin">Login</text>
+      <text class="divider">|</text>
+      <text class="auth-link" bindtap="openRegister">Register</text>
+    </view>
+    <view class="auth-actions" wx:else>
+      <text class="auth-link" bindtap="logout">Logout</text>
+    </view>
+  </view>
+  <view class="topbar">
+    <view class="search-wrap">
+      <view class="search-input-box">
+        <icon type="search" size="30" color="#999" class="search-icon"/>
+        <input class="search-input" placeholder="Search products" value="{{query}}" bindinput="onInput" confirm-type="search" bindconfirm="search" />
+      </view>
+      <button class="search-btn" bindtap="search">Search</button>
+    </view>
+    <view class="filter-toggle" bindtap="toggleFilters">
+      <text class="filter-text">Filter</text>
+      <text class="caret-char">▾</text>
+    </view>
+  </view>
+
+  <view wx:if="{{showFilters}}" class="dropdown">
+    <view class="dropdown-row">
+      <view class="label">Category</view>
+      <picker mode="selector" range="{{categories}}" range-key="name" value="{{categoryIndex}}" bindchange="onPickCategory">
+        <view class="picker">{{categories.length ? categories[categoryIndex].name : 'All Categories'}}</view>
+      </picker>
+    </view>
+    <view class="dropdown-row">
+      <view class="label">Price Range</view>
+      <view class="range-row">
+        <view class="range-values">$ {{minPrice || 0}} — $ {{maxPrice || maxSlider}}</view>
+        <view id="rangeTrack" class="range-line" catchtouchstart="onRangeTouchStart" catchtouchmove="onRangeTouchMove" catchtouchend="onRangeTouchEnd" catchtouchcancel="onRangeTouchEnd">
+          <view class="range-active" style="left: {{rangeLeftPx}}px; width: {{rangeWidthPx}}px;"></view>
+          <view class="range-handle" data-handle="left" style="left: {{leftHandlePx}}px;"></view>
+          <view class="range-handle" data-handle="right" style="left: {{rightHandlePx}}px;"></view>
+        </view>
+      </view>
+    </view>
+    <view class="dropdown-row">
+      <view class="label">Tags</view>
+      <view class="tags">
+        <block wx:for="{{tagsOptions}}" wx:key="*this">
+          <view class="tag {{selectedTagsSet[item] ? 'tag-active' : ''}}" data-tag="{{item}}" bindtap="toggleTag">{{item}}</view>
+        </block>
+      </view>
+    </view>
+    <view class="dropdown-actions">
+      <button class="btn btn-secondary" bindtap="resetFilters">Reset</button>
+      <button class="btn" bindtap="applyFilters">Apply</button>
+    </view>
+  </view>
+
+  <view class="list">
+    <block wx:for="{{products}}" wx:key="id">
+      <view class="card" bindtap="goDetail" data-id="{{item.id}}">
+        <view class="card-img-wrap">
+          <image class="card-img" mode="aspectFill" src="{{item.thumbnail}}" lazy-load="{{true}}" binderror="onImgError" data-index="{{index}}" data-id="{{item.id}}" />
+        </view>
+        <view class="card-body">
+          <view class="card-title ellipsis-2">{{item.name}}</view>
+          <view class="meta">
+            <view class="rating">{{item.stars}}</view>
+            <view class="price">$ {{item.price}}</view>
+          </view>
+          <view class="actions">
+            <block wx:if="{{item.cartQty > 0}}">
+              <view class="stepper" data-id="{{item.id}}">
+                <text class="stepper-btn" data-id="{{item.id}}" data-index="{{index}}" catchtap="decQty">-</text>
+                <text class="stepper-num">{{item.cartQty}}</text>
+                <text class="stepper-btn" data-id="{{item.id}}" data-index="{{index}}" catchtap="incQty">+</text>
+              </view>
+            </block>
+            <button class="btn" wx:if="{{!(item.cartQty > 0)}}" size="mini" data-id="{{item.id}}" data-index="{{index}}" catchtap="addToCart" style="margin-left:auto">Add</button>
+          </view>
+        </view>
+      </view>
+    </block>
+  </view>
+
+  <view wx:if="{{loading}}" style="text-align:center;color:#999;margin:24rpx 0">Loading...</view>
+  <view wx:if="{{!loading && !hasMore && products.length}}" style="text-align:center;color:#999;margin:24rpx 0">No more items</view>
+  <view wx:if="{{!products.length && !loading}}" style="text-align:center;color:#666;margin-top:80rpx">No data</view>
+
+  <view wx:if="{{showLogin}}" class="modal-mask" bindtap="closeModals">
+    <view class="modal-card" catchtap="noop">
+      <view class="modal-header">
+        <view class="modal-title">Login</view>
+        <text class="modal-close" bindtap="closeModals">×</text>
+      </view>
+      <view class="modal-divider"></view>
+      <view class="modal-label">Email </view>
+      <input class="modal-input" placeholder="Email " value="{{loginEmail}}" bindinput="onLoginEmail" />
+      <view class="modal-label">Password</view>
+      <view class="pwd-row">
+        <input class="modal-input" password="{{!showLoginPwd}}" placeholder="Password" value="{{loginPassword}}" bindinput="onLoginPassword" />
+        <text class="pwd-eye" bindtap="toggleLoginPwd">show</text>
+      </view>
+      <button class="btn modal-btn" bindtap="submitLogin">Login</button>
+      <view class="modal-divider"></view>
+      <view class="modal-switch">Don't have an account? <text class="auth-link" bindtap="switchToRegister">Register Now</text></view>
+    </view>
+  </view>
+
+  <view wx:if="{{showRegister}}" class="modal-mask" bindtap="closeModals">
+    <view class="modal-card" catchtap="noop">
+      <view class="modal-header">
+        <view class="modal-title">Register</view>
+        <text class="modal-close" bindtap="closeModals">×</text>
+      </view>
+      <view class="modal-divider"></view>
+      <view class="modal-label">Full Name</view>
+      <input class="modal-input" placeholder="Full Name" value="{{regName}}" bindinput="onRegName" />
+      <view class="modal-label">Email Address</view>
+      <input class="modal-input" placeholder="Email Address" value="{{regEmail}}" bindinput="onRegEmail" />
+      <view class="modal-label">Password</view>
+      <view class="pwd-row">
+        <input class="modal-input" password="{{!showRegPwd}}" placeholder="Password" value="{{regPassword}}" bindinput="onRegPassword" />
+        <text class="pwd-eye" bindtap="toggleRegPwd">show</text>
+      </view>
+      <view class="modal-label">Shipping Address</view>
+      <input class="modal-input" placeholder="Shipping Address" value="{{regAddress}}" bindinput="onRegAddress" />
+      <button class="btn modal-btn" bindtap="submitRegister">Register</button>
+      <view class="modal-divider"></view>
+      <view class="modal-switch">Already have an account? <text class="auth-link" bindtap="switchToLogin">Sign In</text></view>
+    </view>
+  </view>
+</view>

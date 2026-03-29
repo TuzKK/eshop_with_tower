@@ -1,0 +1,83 @@
+<view class="container">
+  <swiper autoplay="{{true}}" circular="{{true}}" style="width:100%;height:420rpx;border-radius:12rpx;overflow:hidden">
+    <block wx:for="{{product.images}}" wx:key="*this">
+      <swiper-item>
+        <image src="{{item}}" mode="aspectFit" style="width:100%;height:100%;background:#eee" lazy-load="{{true}}" binderror="onImageError" data-index="{{index}}"/>
+      </swiper-item>
+    </block>
+  </swiper>
+  <view style="padding:20rpx;background:#fff;border-radius:12rpx;margin-top:20rpx">
+    <view style="font-size:32rpx;color:#333">{{product.name}}</view>
+    <view style="margin-top:8rpx;display:flex;justify-content:space-between;align-items:center">
+      <view style="color:#ffb400">{{product.stars}} <text style="color:#999">({{product.review_count}})</text></view>
+      <view style="color:#4a6cf7;font-weight:600">$ {{product.price}}</view>
+    </view>
+    <view style="margin-top:8rpx;color:#666">
+      <text>Brand: {{product.brand || '—'}}</text>
+      <text style="display:block">Category: {{product.category_name || '—'}}</text>
+    </view>
+    <view class="detail-actions">
+      <block wx:if="{{cartQty > 0}}">
+        <view class="stepper" style="margin-left:auto">
+          <text class="stepper-btn" bindtap="decQty">-</text>
+          <text class="stepper-num">{{cartQty}}</text>
+          <text class="stepper-btn" bindtap="incQty">+</text>
+        </view>
+      </block>
+      <button class="btn" wx:if="{{!(cartQty > 0)}}" bindtap="addToCart" style="margin-left:auto">Add</button>
+    </view>
+    <view class="tabs">
+      <text class="tab {{selectedTab==='desc'?'tab-active':''}}" data-tab="desc" bindtap="switchTab">Description</text>
+      <text class="tab {{selectedTab==='details'?'tab-active':''}}" data-tab="details" bindtap="switchTab">Product Details</text>
+      <text class="tab {{selectedTab==='reviews'?'tab-active':''}}" data-tab="reviews" bindtap="switchTab">Reviews</text>
+    </view>
+    <view wx:if="{{selectedTab==='desc'}}" class="section">
+      <view class="section-content">{{product.description || 'No description'}}</view>
+    </view>
+    <view wx:if="{{selectedTab==='details'}}" class="section">
+      <view class="spec-row"><text class="spec-key">Weight</text><text class="spec-val">{{product.weight || '—'}}</text></view>
+      <view class="spec-row"><text class="spec-key">Dimensions</text><text class="spec-val">{{product.dimensions || '—'}}</text></view>
+      <view class="spec-row"><text class="spec-key">Warranty</text><text class="spec-val">{{product.warranty || '—'}}</text></view>
+    </view>
+    <view wx:if="{{selectedTab==='reviews'}}" class="section">
+      <view class="section-title" style="display:none">Reviews</view>
+      <block wx:if="{{displayReviews.length}}">
+        <view class="review" wx:for="{{displayReviews}}" wx:key="__k" style="margin-left: {{item.indentRpx}}rpx">
+          <view class="review-head"><text class="review-name">{{item.customer_name || 'Anonymous'}}</text><text class="review-stars">{{item.stars}}</text></view>
+          <view class="review-body">{{item.comment}}</view>
+          <view class="review-meta">{{item.created_date}}</view>
+          <view wx:if="{{item.followup_note}}" class="review-meta">{{item.followup_note}}</view>
+        </view>
+      </block>
+      <view wx:else class="empty-text">No reviews</view>
+      <view class="review-form">
+        <view class="rating-input">
+          <text class="star {{reviewRating>=1?'star-active':''}}" data-val="1" bindtap="onPickRating">★</text>
+          <text class="star {{reviewRating>=2?'star-active':''}}" data-val="2" bindtap="onPickRating">★</text>
+          <text class="star {{reviewRating>=3?'star-active':''}}" data-val="3" bindtap="onPickRating">★</text>
+          <text class="star {{reviewRating>=4?'star-active':''}}" data-val="4" bindtap="onPickRating">★</text>
+          <text class="star {{reviewRating>=5?'star-active':''}}" data-val="5" bindtap="onPickRating">★</text>
+        </view>
+        <textarea class="review-input" placeholder="Write your review..." value="{{reviewText}}" bindinput="onReviewText"></textarea>
+        <button class="btn" bindtap="submitReview">Submit Review</button>
+      </view>
+    </view>
+  </view>
+  <view wx:if="{{recs.length}}" style="margin-top:20rpx;background:#fff;border-radius:12rpx;padding:20rpx">
+    <view style="font-size:28rpx;margin-bottom:12rpx;color:#333">Recommended</view>
+    <view class="list">
+      <block wx:for="{{recs}}" wx:key="id">
+        <view class="card" bindtap="goDetail" data-id="{{item.id}}">
+          <image class="card-img" mode="aspectFill" src="{{item.thumbnail}}" lazy-load="{{true}}" binderror="onRecImgError" data-index="{{index}}"/>
+          <view class="card-body">
+            <view class="card-title ellipsis-2">{{item.name}}</view>
+            <view class="meta">
+              <view class="rating">{{item.stars}}</view>
+              <view class="price">$ {{item.price}}</view>
+            </view>
+          </view>
+        </view>
+      </block>
+    </view>
+  </view>
+</view>

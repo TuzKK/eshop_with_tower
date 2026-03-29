@@ -1,0 +1,31 @@
+<view class="container">
+  <view wx:if="{{!items.length}}" class="empty">Your cart is empty</view>
+
+  <view wx:else class="cart-list">
+    <block wx:for="{{items}}" wx:key="id">
+      <view class="cart-item">
+        <view class="item-main" data-id="{{item.id}}" bindtap="goDetail">
+          <image class="item-img" mode="aspectFill" src="{{item.thumbnail}}" />
+          <view class="item-info">
+          <view class="item-name">{{item.name}}</view>
+          <view class="item-price">$ {{item.price}} × {{item.quantity}}</view>
+          </view>
+        </view>
+        <view class="item-controls">
+          <view class="qty-btn" data-id="{{item.id}}" bindtap="dec">-</view>
+          <input class="qty-input" type="number" value="{{item._editingQty != null ? item._editingQty : item.quantity}}" data-id="{{item.id}}" bindinput="onQtyInput" bindblur="onQtyBlur" />
+          <view class="qty-btn" data-id="{{item.id}}" bindtap="inc">+</view>
+          <text class="remove-btn" data-id="{{item.id}}" bindtap="remove">delete</text>
+        </view>
+      </view>
+    </block>
+  </view>
+
+  <view wx:if="{{items.length}}" class="cart-footer">
+    <view class="footer-line"></view>
+    <view class="footer-row">
+      <view class="footer-total">Total: $ {{total}}</view>
+      <button class="footer-btn" bindtap="checkout">Checkout</button>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,10 @@
+Network Structure Directory
+===========================
+
+This directory contains the core components of the Two-Tower model architecture.
+
+- **model/**: Contains the model definitions (e.g., `IntTower.py`, `base_tower.py`).
+- **layers/**: Contains custom neural network layers (e.g., interaction layers, core DNN layers).
+- **preprocessing/**: Contains data preprocessing utilities and input handling logic (e.g., `inputs.py`, `utils.py`).
+
+These components are used by training, inference, and verification scripts.
